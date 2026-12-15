@@ -4,10 +4,12 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <http://w3id.org/infocomm> a owl:Ontology ;
     dcterms:description "An ontology for describing information communication."@en ;
-    dcterms:title "Information Communication Ontology"@en .
+    dcterms:title "Information Communication Ontology"@en ;
+    owl:versionInfo "2.0.1"^^xsd:string .
 
 :governs a owl:ObjectProperty ;
     rdfs:label "governs"@en ;

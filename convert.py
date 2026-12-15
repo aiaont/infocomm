@@ -5,6 +5,7 @@ import os
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import rdflib
+import rdflib.collection
 from rdflib import Graph, URIRef, Literal
 from rdflib.namespace import RDF, RDFS, OWL, SKOS, DCTERMS
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -71,6 +72,46 @@ def get_definitions(graph: Graph, s: URIRef) -> List[Literal]:
     return [o for o in graph.objects(s, SKOS.definition) if isinstance(o, Literal)]
 
 
+def expand_class_expr(g: Graph, o: Any) -> List[URIRef]:
+    """Return the named classes denoted by a domain/range value: the URI itself,
+    or the members of an anonymous owl:unionOf class expression."""
+    if isinstance(o, URIRef):
+        return [o]
+    members: List[URIRef] = []
+    for lst in g.objects(o, OWL.unionOf):
+        for m in rdflib.collection.Collection(g, lst):
+            if isinstance(m, URIRef):
+                members.append(m)
+    return members
+
+
+def is_deprecated(g: Graph, s: URIRef) -> bool:
+    return any(bool(o) for o in g.objects(s, OWL.deprecated) if isinstance(o, Literal))
+
+
+def collect_individuals(g: Graph) -> List[Dict[str, Any]]:
+    """Named individuals and SKOS concepts / concept schemes declared in the ontology."""
+    inds: Set[URIRef] = set(s for s in g.subjects(RDF.type, OWL.NamedIndividual) if isinstance(s, URIRef))
+    inds |= set(s for s in g.subjects(RDF.type, SKOS.Concept) if isinstance(s, URIRef))
+    inds |= set(s for s in g.subjects(RDF.type, SKOS.ConceptScheme) if isinstance(s, URIRef))
+    items: List[Dict[str, Any]] = []
+    for s in inds:
+        labels = get_labels(g, s)
+        label, _ = literal_by_lang(labels)
+        items.append({
+            "iri": str(s),
+            "qname": qname(g, s),
+            "label": str(label) if label else qname(g, s),
+            "definitions": get_definitions(g, s),
+            "comments": get_comments(g, s),
+            "types": [o for o in g.objects(s, RDF.type) if isinstance(o, URIRef) and o != OWL.NamedIndividual],
+            "inScheme": [o for o in g.objects(s, SKOS.inScheme) if isinstance(o, URIRef)],
+            "topConcepts": [o for o in g.objects(s, SKOS.hasTopConcept) if isinstance(o, URIRef)],
+        })
+    items.sort(key=lambda x: (x["label"].lower(), x["qname"]))
+    return items
+
+
 def collect_ontology_info(g: Graph) -> Dict[str, Any]:
     info: Dict[str, Any] = {}
     ontologies = list(g.subjects(RDF.type, OWL.Ontology))
@@ -83,11 +124,13 @@ def collect_ontology_info(g: Graph) -> Dict[str, Any]:
         descs = [o for o in g.objects(ont, DCTERMS.description) if isinstance(o, Literal)]
         desc, _ = literal_by_lang(descs)
         info["description"] = str(desc) if desc else None
+        versions = [o for o in g.objects(ont, OWL.versionInfo) if isinstance(o, Literal)]
+        info["version"] = str(versions[0]) if versions else None
     return info
 
 
 def collect_classes(g: Graph) -> List[Dict[str, Any]]:
-    classes: Set[URIRef] = set(s for s in g.subjects(RDF.type, OWL.Class))
+    classes: Set[URIRef] = set(s for s in g.subjects(RDF.type, OWL.Class) if isinstance(s, URIRef))
     items: List[Dict[str, Any]] = []
     for s in classes:
         labels = get_labels(g, s)
@@ -100,6 +143,7 @@ def collect_classes(g: Graph) -> List[Dict[str, Any]]:
             "definitions": get_definitions(g, s),
             "comments": get_comments(g, s),
             "subClassOf": [qname(g, o) for o in g.objects(s, RDFS.subClassOf) if isinstance(o, URIRef)],
+            "deprecated": is_deprecated(g, s),
         }
         items.append(item)
     items.sort(key=lambda x: (x["label"].lower(), x["qname"]))
@@ -125,8 +169,9 @@ def collect_properties(g: Graph) -> List[Dict[str, Any]]:
             "labels": labels,
             "definitions": get_definitions(g, s),
             "comments": get_comments(g, s),
-            "domain": [qname(g, o) for o in g.objects(s, RDFS.domain) if isinstance(o, URIRef)],
-            "range": [qname(g, o) for o in g.objects(s, RDFS.range) if isinstance(o, URIRef)],
+            "domain": [qname(g, m) for o in g.objects(s, RDFS.domain) for m in expand_class_expr(g, o)],
+            "range": [qname(g, m) for o in g.objects(s, RDFS.range) for m in expand_class_expr(g, o)],
+            "deprecated": is_deprecated(g, s),
             "subPropertyOf": [qname(g, o) for o in g.objects(s, RDFS.subPropertyOf) if isinstance(o, URIRef)],
             "inverses": [qname(g, i) for i in sorted(inverses, key=lambda u: qname(g, u))],
         }
@@ -173,6 +218,7 @@ def render_html(g: Graph, base_name: str, output_path: str) -> None:
 
     classes = collect_classes(g)
     properties = collect_properties(g)
+    individuals = collect_individuals(g)
 
     # Compute used prefixes by scanning all triples (subjects, predicates, objects)
     prefixes = compute_used_prefixes(g)
@@ -200,8 +246,10 @@ def render_html(g: Graph, base_name: str, output_path: str) -> None:
         s = rdflib.term.URIRef(c["iri"])
         sub_links = [make_link(o) for o in g.objects(s, RDFS.subClassOf) if isinstance(o, URIRef)]
         super_links = [make_link(x) for x in g.subjects(RDFS.subClassOf, s) if isinstance(x, URIRef)]
-        in_domain_of = [make_link(x, 'prop') for x in g.subjects(RDFS.domain, s) if isinstance(x, URIRef)]
-        in_range_of = [make_link(x, 'prop') for x in g.subjects(RDFS.range, s) if isinstance(x, URIRef)]
+        in_domain_of = [make_link(x, 'prop') for x, o in g.subject_objects(RDFS.domain)
+                        if isinstance(x, URIRef) and s in expand_class_expr(g, o)]
+        in_range_of = [make_link(x, 'prop') for x, o in g.subject_objects(RDFS.range)
+                       if isinstance(x, URIRef) and s in expand_class_expr(g, o)]
         c2 = dict(c)
         c2.update({
             "anchor": anchor_id('cls', c["qname"]),
@@ -216,8 +264,8 @@ def render_html(g: Graph, base_name: str, output_path: str) -> None:
     enriched_properties: List[Dict[str, Any]] = []
     for p in properties:
         s = rdflib.term.URIRef(p["iri"])
-        dom = [make_link(o, 'cls') for o in g.objects(s, RDFS.domain) if isinstance(o, URIRef)]
-        rng = [make_link(o, 'cls') for o in g.objects(s, RDFS.range) if isinstance(o, URIRef)]
+        dom = [make_link(m, 'cls') for o in g.objects(s, RDFS.domain) for m in expand_class_expr(g, o)]
+        rng = [make_link(m, 'cls') for o in g.objects(s, RDFS.range) for m in expand_class_expr(g, o)]
         subs = [make_link(o, 'prop') for o in g.objects(s, RDFS.subPropertyOf) if isinstance(o, URIRef)]
         invs_set: Set[URIRef] = set(o for o in g.objects(s, OWL.inverseOf) if isinstance(o, URIRef))
         invs_set |= set(x for x in g.subjects(OWL.inverseOf, s) if isinstance(x, URIRef))
@@ -232,10 +280,30 @@ def render_html(g: Graph, base_name: str, output_path: str) -> None:
         })
         enriched_properties.append(p2)
 
+    ind_iris: Set[str] = {i["iri"] for i in individuals}
+
+    def make_ind_link(term: URIRef) -> Dict[str, str]:
+        q = qname(g, term)
+        if str(term) in ind_iris:
+            return {"text": q, "href": anchor_id('ind', q)}
+        return make_link(term)
+
+    enriched_individuals: List[Dict[str, Any]] = []
+    for i in individuals:
+        i2 = dict(i)
+        i2.update({
+            "anchor": anchor_id('ind', i["qname"]),
+            "types": [make_link(t) for t in sorted(i["types"], key=lambda u: qname(g, u))],
+            "inScheme": [make_ind_link(t) for t in i["inScheme"]],
+            "topConcepts": [make_ind_link(t) for t in sorted(i["topConcepts"], key=lambda u: qname(g, u))],
+        })
+        enriched_individuals.append(i2)
+
     html = tmpl.render(
         ontology=ontology,
         classes=enriched_classes,
         properties=enriched_properties,
+        individuals=enriched_individuals,
         prefixes=prefixes,
         base_name=base_name,
     )

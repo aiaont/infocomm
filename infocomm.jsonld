@@ -1,23 +1,28 @@
 [
   {
-    "@id": "http://w3id.org/infocomm#Medium",
+    "@id": "http://w3id.org/infocomm#hasRecipient",
     "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
+      "http://www.w3.org/2002/07/owl#ObjectProperty"
     ],
     "http://www.w3.org/2000/01/rdf-schema#comment": [
       {
-        "@value": "Radio waves (in wireless communication) and coaxial cables (in wired communication) are good examples."
+        "@value": "A communication party fulfils the 'recipient' role if they receive the communicated information."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#domain": [
+      {
+        "@id": "http://w3id.org/infocomm#CommunicationEvent"
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#label": [
       {
         "@language": "en",
-        "@value": "Medium"
+        "@value": "hasRecipient"
       }
     ],
-    "http://www.w3.org/2004/02/skos/core#definition": [
+    "http://www.w3.org/2000/01/rdf-schema#range": [
       {
-        "@value": "A thing that is altered, either temporarily or permanently, to preserve information during a communication event."
+        "@id": "http://w3id.org/infocomm#CommunicationParty"
       }
     ]
   },
@@ -44,25 +49,46 @@
     ]
   },
   {
-    "@id": "http://w3id.org/infocomm",
+    "@id": "http://w3id.org/infocomm#CommunicationEvent",
     "@type": [
-      "http://www.w3.org/2002/07/owl#Ontology"
+      "http://www.w3.org/2002/07/owl#Class"
     ],
-    "http://purl.org/dc/terms/description": [
+    "http://www.w3.org/2000/01/rdf-schema#label": [
       {
         "@language": "en",
-        "@value": "An ontology for describing information communication."
+        "@value": "CommunicationEvent"
       }
     ],
-    "http://purl.org/dc/terms/title": [
+    "http://www.w3.org/2004/02/skos/core#definition": [
       {
-        "@language": "en",
-        "@value": "Information Communication Ontology"
+        "@value": "The transport of information through space and/or time."
       }
     ]
   },
   {
-    "@id": "http://w3id.org/infocomm#hasMedium",
+    "@id": "http://w3id.org/infocomm#Medium",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@value": "Radio waves (in wireless communication) and coaxial cables (in wired communication) are good examples."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "Medium"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@value": "A thing that is altered, either temporarily or permanently, to preserve information during a communication event."
+      }
+    ]
+  },
+  {
+    "@id": "http://w3id.org/infocomm#hasFormat",
     "@type": [
       "http://www.w3.org/2002/07/owl#ObjectProperty"
     ],
@@ -74,12 +100,29 @@
     "http://www.w3.org/2000/01/rdf-schema#label": [
       {
         "@language": "en",
-        "@value": "hasMedium"
+        "@value": "hasFormat"
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#range": [
       {
-        "@id": "http://w3id.org/infocomm#Medium"
+        "@id": "http://w3id.org/infocomm#Format"
+      }
+    ]
+  },
+  {
+    "@id": "http://w3id.org/infocomm#CommunicationParty",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "CommunicationParty"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@value": "An entity that participates in a communication event."
       }
     ]
   },
@@ -111,106 +154,7 @@
     ]
   },
   {
-    "@id": "http://w3id.org/infocomm#Format",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#comment": [
-      {
-        "@value": "Formats include things like JSON, CSV and PDF, but also things like UTF-8 or base64 encoding."
-      },
-      {
-        "@value": "An encoding system (in computer terms) is an example of a format."
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "Format"
-      }
-    ],
-    "http://www.w3.org/2004/02/skos/core#definition": [
-      {
-        "@value": "The way in which a thing is altered to act as a medium during a communication event."
-      }
-    ]
-  },
-  {
-    "@id": "http://w3id.org/infocomm#hasRecipient",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#ObjectProperty"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#comment": [
-      {
-        "@value": "A communication party fulfils the 'recipient' role if they receive the communicated information."
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#domain": [
-      {
-        "@id": "http://w3id.org/infocomm#CommunicationEvent"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "hasRecipient"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#range": [
-      {
-        "@id": "http://w3id.org/infocomm#CommunicationParty"
-      }
-    ]
-  },
-  {
-    "@id": "http://w3id.org/infocomm#transmits",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#ObjectProperty"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#domain": [
-      {
-        "@id": "http://w3id.org/infocomm#CommunicationEvent"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "transmits"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#range": [
-      {
-        "@id": "http://w3id.org/infocomm#Information"
-      }
-    ]
-  },
-  {
-    "@id": "http://w3id.org/infocomm#Protocol",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#comment": [
-      {
-        "@value": "Bluetooth, SMS, TCP/IP are all examples of communication protocols."
-      },
-      {
-        "@value": "A language (e.g., English or Spanish) may be regarded as a protocol in itself."
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "Protocol"
-      }
-    ],
-    "http://www.w3.org/2004/02/skos/core#definition": [
-      {
-        "@value": "A set of rules governing a communication event."
-      }
-    ]
-  },
-  {
-    "@id": "_:Nbb066fc5a8514ea89492358b82678d70",
+    "@id": "_:N3ef2e8fb1332416c839ba50469426ec4",
     "@type": [
       "http://www.w3.org/2002/07/owl#AllDisjointClasses"
     ],
@@ -236,6 +180,55 @@
             "@id": "http://w3id.org/infocomm#Protocol"
           }
         ]
+      }
+    ]
+  },
+  {
+    "@id": "http://w3id.org/infocomm",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Ontology"
+    ],
+    "http://purl.org/dc/terms/description": [
+      {
+        "@language": "en",
+        "@value": "An ontology for describing information communication."
+      }
+    ],
+    "http://purl.org/dc/terms/title": [
+      {
+        "@language": "en",
+        "@value": "Information Communication Ontology"
+      }
+    ],
+    "http://www.w3.org/2002/07/owl#versionInfo": [
+      {
+        "@type": "http://www.w3.org/2001/XMLSchema#string",
+        "@value": "2.0.1"
+      }
+    ]
+  },
+  {
+    "@id": "http://w3id.org/infocomm#Protocol",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@value": "Bluetooth, SMS, TCP/IP are all examples of communication protocols."
+      },
+      {
+        "@value": "A language (e.g., English or Spanish) may be regarded as a protocol in itself."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "Protocol"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@value": "A set of rules governing a communication event."
       }
     ]
   },
@@ -267,23 +260,6 @@
     ]
   },
   {
-    "@id": "http://w3id.org/infocomm#CommunicationEvent",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "CommunicationEvent"
-      }
-    ],
-    "http://www.w3.org/2004/02/skos/core#definition": [
-      {
-        "@value": "The transport of information through space and/or time."
-      }
-    ]
-  },
-  {
     "@id": "http://w3id.org/infocomm#senderOf",
     "@type": [
       "http://www.w3.org/2002/07/owl#ObjectProperty"
@@ -306,24 +282,7 @@
     ]
   },
   {
-    "@id": "http://w3id.org/infocomm#CommunicationParty",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "CommunicationParty"
-      }
-    ],
-    "http://www.w3.org/2004/02/skos/core#definition": [
-      {
-        "@value": "An entity that participates in a communication event."
-      }
-    ]
-  },
-  {
-    "@id": "http://w3id.org/infocomm#hasFormat",
+    "@id": "http://w3id.org/infocomm#hasMedium",
     "@type": [
       "http://www.w3.org/2002/07/owl#ObjectProperty"
     ],
@@ -335,12 +294,12 @@
     "http://www.w3.org/2000/01/rdf-schema#label": [
       {
         "@language": "en",
-        "@value": "hasFormat"
+        "@value": "hasMedium"
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#range": [
       {
-        "@id": "http://w3id.org/infocomm#Format"
+        "@id": "http://w3id.org/infocomm#Medium"
       }
     ]
   },
@@ -363,6 +322,53 @@
     "http://www.w3.org/2004/02/skos/core#definition": [
       {
         "@value": "That which is communicated."
+      }
+    ]
+  },
+  {
+    "@id": "http://w3id.org/infocomm#Format",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@value": "Formats include things like JSON, CSV and PDF, but also things like UTF-8 or base64 encoding."
+      },
+      {
+        "@value": "An encoding system (in computer terms) is an example of a format."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "Format"
+      }
+    ],
+    "http://www.w3.org/2004/02/skos/core#definition": [
+      {
+        "@value": "The way in which a thing is altered to act as a medium during a communication event."
+      }
+    ]
+  },
+  {
+    "@id": "http://w3id.org/infocomm#transmits",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#ObjectProperty"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#domain": [
+      {
+        "@id": "http://w3id.org/infocomm#CommunicationEvent"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "transmits"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#range": [
+      {
+        "@id": "http://w3id.org/infocomm#Information"
       }
     ]
   }

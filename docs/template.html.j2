@@ -34,6 +34,7 @@
     .kv div.key { color: var(--muted); }
     code { background: var(--code-bg); padding: .1rem .25rem; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: .9em; }
     .badge { display: inline-block; font-size: .75rem; padding: .1rem .4rem; border-radius: .5rem; background: var(--badge); color: #fff; margin-right: .5rem; }
+    .badge.deprecated { background: #b45309; margin-left: .5rem; vertical-align: middle; }
     .defblock { border-left: 4px solid var(--badge); padding: .5rem .75rem; background: #f0f9ff; border-radius: 4px; margin: .5rem 0 .75rem; }
     .comment { margin: .25rem 0; }
     .section-title { font-weight: 600; margin-top: .25rem; }
@@ -47,6 +48,7 @@
     <header>
       <h1>{{ ontology.title or base_name }}</h1>
       {% if ontology.iri %}<div class="iri">IRI: <code>{{ ontology.iri }}</code></div>{% endif %}
+      {% if ontology.version %}<div class="iri">Version: <code>{{ ontology.version }}</code></div>{% endif %}
       {% if ontology.description %}
       <div class="desc defblock"><span class="badge">Description</span> {{ ontology.description }}</div>
       {% endif %}
@@ -90,7 +92,7 @@
         {% endif %}
         {% for c in classes %}
           <div class="item" id="{{ c.anchor | replace('#','') }}">
-            <h3>{{ c.label }}</h3>
+            <h3>{{ c.label }}{% if c.deprecated %}<span class="badge deprecated">deprecated</span>{% endif %}</h3>
             <div class="meta">IRI: <code>{{ c.iri }}</code></div>
 
             {# SKOS definitions first #}
@@ -153,7 +155,7 @@
         {% endif %}
         {% for p in properties %}
           <div class="item" id="{{ p.anchor | replace('#','') }}">
-            <h3>{{ p.label }}</h3>
+            <h3>{{ p.label }}{% if p.deprecated %}<span class="badge deprecated">deprecated</span>{% endif %}</h3>
             <div class="meta">IRI: <code>{{ p.iri }}</code></div>
 
             {# SKOS definitions first #}
